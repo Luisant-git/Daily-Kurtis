@@ -184,19 +184,21 @@ export default function Home() {
       {/* HERO CAROUSEL */}
       {heroSlides.length > 0 ? (
         <section
-          className="relative h-[55vh] sm:h-[60vh] md:h-[70vh] lg:h-[88vh] min-h-[320px] sm:min-h-[420px] lg:min-h-[500px] overflow-hidden"
+          className="relative h-auto lg:h-[88vh] lg:min-h-[500px] overflow-hidden"
           onTouchStart={handleBannerTouchStart}
           onTouchEnd={handleBannerTouchEnd}
         >
-          {/* Mobile carousel - centered */}
-          <div className="block lg:hidden relative h-full flex items-center justify-center">
+          {/* Mobile carousel - natural image aspect ratio so banner isn't cropped */}
+          <div className="block lg:hidden relative w-full">
             {heroSlides.map((slide, i) => (
               <img
                 key={i}
                 src={slide.mobile}
                 alt={`Daily Kurtis ${i + 1}`}
-                className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ${
-                  i === current ? "opacity-100" : "opacity-0 pointer-events-none"
+                className={`transition-opacity duration-1000 ${
+                  i === current
+                    ? "relative block w-full h-auto opacity-100"
+                    : "absolute inset-0 w-full h-full object-cover opacity-0 pointer-events-none"
                 }`}
               />
             ))}
