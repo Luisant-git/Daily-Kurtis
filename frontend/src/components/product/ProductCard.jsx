@@ -13,7 +13,6 @@ export default function ProductCard({ product, onQuickView }) {
   const { isLoggedIn, openLoginModal } = useAuth();
   const liked = has(product.id);
   const primaryImage = product.images?.[0] || product.thumbnail || "";
-  const secondaryImage = product.images?.[1] || primaryImage;
   
   // Get default variant (for Add to Cart button) - first color + first size
   const defaultColor = product.colors?.[0]?.name;
@@ -45,12 +44,6 @@ export default function ProductCard({ product, onQuickView }) {
           alt={product.name}
           loading="lazy"
           className="zoom-img absolute inset-0 w-full h-full object-cover"
-        />
-        <img
-          src={secondaryImage}
-          alt=""
-          loading="lazy"
-          className="absolute inset-0 w-full h-full object-cover opacity-0 group-hover:opacity-100 transition-opacity duration-700"
         />
         {/* Badges */}
         <div className="absolute top-2 left-2 flex flex-col gap-1">

@@ -112,6 +112,39 @@ export default function Home() {
     mobile: b.mobileImage || b.image 
   }));
 
+  const touchStartX = useRef(null);
+
+  useEffect(() => {
+    if (heroSlides.length <= 1) return;
+    const timer = setInterval(() => {
+      setCurrent((prev) => (prev + 1) % heroSlides.length);
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [heroSlides.length]);
+
+  useEffect(() => {
+    if (current >= heroSlides.length && heroSlides.length > 0) {
+      setCurrent(0);
+    }
+  }, [current, heroSlides.length]);
+
+  const handleBannerTouchStart = (e) => {
+    touchStartX.current = e.touches[0].clientX;
+  };
+
+  const handleBannerTouchEnd = (e) => {
+    if (touchStartX.current === null || heroSlides.length <= 1) return;
+    const diff = touchStartX.current - e.changedTouches[0].clientX;
+    if (Math.abs(diff) > 40) {
+      setCurrent((prev) =>
+        diff > 0
+          ? (prev + 1) % heroSlides.length
+          : (prev - 1 + heroSlides.length) % heroSlides.length
+      );
+    }
+    touchStartX.current = null;
+  };
+
   // Use API categories
   const displayCategories = categories.map(c => ({ name: c.name, image: c.image, tag: c.description || "" }));
 
@@ -150,7 +183,11 @@ export default function Home() {
     <div>
       {/* HERO CAROUSEL */}
       {heroSlides.length > 0 ? (
-        <section className="relative h-[55vh] sm:h-[60vh] md:h-[70vh] lg:h-[88vh] min-h-[320px] sm:min-h-[420px] lg:min-h-[500px] overflow-hidden">
+        <section
+          className="relative h-[55vh] sm:h-[60vh] md:h-[70vh] lg:h-[88vh] min-h-[320px] sm:min-h-[420px] lg:min-h-[500px] overflow-hidden"
+          onTouchStart={handleBannerTouchStart}
+          onTouchEnd={handleBannerTouchEnd}
+        >
           {/* Mobile carousel - centered */}
           <div className="block lg:hidden relative h-full flex items-center justify-center">
             {heroSlides.map((slide, i) => (
@@ -159,11 +196,11 @@ export default function Home() {
                 src={slide.mobile}
                 alt={`Daily Kurtis ${i + 1}`}
                 className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ${
-                  i === current ? "opacity-100" : "opacity-0"
+                  i === current ? "opacity-100" : "opacity-0 pointer-events-none"
                 }`}
               />
             ))}
-            <div className="absolute inset-0 bg-gradient-to-r from-black/20 via-black/10 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-r from-black/20 via-black/10 to-transparent pointer-events-none" />
           </div>
           {/* Desktop carousel */}
           <div className="hidden lg:block relative h-full">
@@ -173,22 +210,25 @@ export default function Home() {
                 src={slide.desktop}
                 alt={`Daily Kurtis ${i + 1}`}
                 className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ${
-                  i === current ? "opacity-100" : "opacity-0"
+                  i === current ? "opacity-100" : "opacity-0 pointer-events-none"
                 }`}
               />
             ))}
-            <div className="absolute inset-0 bg-gradient-to-r from-black/20 via-black/10 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-r from-black/20 via-black/10 to-transparent pointer-events-none" />
           </div>
 
           {/* Carousel dots - centered on mobile */}
-          <div className="absolute bottom-6 left-1/2 -translate-x-1/2 lg:right-4 lg:left-auto flex items-center gap-2 z-10">
+          <div className="absolute bottom-6 left-1/2 -translate-x-1/2 lg:right-4 lg:left-auto lg:translate-x-0 flex items-center gap-2 z-10">
             {heroSlides.map((_, i) => (
-              <span
+              <button
                 key={i}
+                type="button"
+                onClick={() => setCurrent(i)}
+                aria-label={`Go to banner ${i + 1}`}
                 className={`rounded-full shadow-md transition-all duration-300 ${
                   i === current
                     ? "w-2.5 h-2.5 bg-white"
-                    : "w-2 h-2 bg-white/50"
+                    : "w-2 h-2 bg-white/50 hover:bg-white/80"
                 }`}
               />
             ))}
